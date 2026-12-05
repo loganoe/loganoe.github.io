@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>racer-1</title>
+<meta name="description" content="racer-1 is a driving model for Pitwall, available through a per-step API paid in USDC.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&family=Schibsted+Grotesk:wght@400;500;600&family=Fragment+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f2ed;--panel:#fbfaf7;--ink:#12171c;--soft:#59636b;--line:#d9d7cf;--accent:#006f9e;--glow:#00c2ff;--old:#a9a79e;--code:#101519;--codeink:#dce7ee;
+--display:'Newsreader',Georgia,serif;--body:'Schibsted Grotesk',system-ui,sans-serif;--mono:'Fragment Mono',ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b0f13;--panel:#11171d;--ink:#e8edf0;--soft:#93a0aa;--line:#222c35;--accent:#35cdff;--old:#56616b;--code:#070a0d}}
+:root[data-theme=dark]{--bg:#0b0f13;--panel:#11171d;--ink:#e8edf0;--soft:#93a0aa;--line:#222c35;--accent:#35cdff;--old:#56616b;--code:#070a0d}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}a{color:var(--accent);text-underline-offset:3px}
+h2{font:300 clamp(34px,5vw,54px)/1.08 var(--display);letter-spacing:-.015em;margin-bottom:14px}
+h3{font:600 15px/1.4 var(--body);margin-bottom:10px}.lede{color:var(--soft);max-width:64ch;font-size:17px}
+section{padding:84px 0;border-top:1px solid var(--line)}code{font-family:var(--mono);font-size:.9em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:26px;align-items:center;height:54px;font-size:14px;overflow-x:auto;white-space:nowrap}
+nav a{color:var(--soft);text-decoration:none}nav a:hover{color:var(--ink)}
+nav .mark{font:400 20px var(--display);color:var(--ink);margin-right:auto}
+</style>
+<nav><div class="wrap"><a class="mark" href="#top">racer-1</a><a href="#results">Benchmarks</a><a href="#api">API</a><a href="#pricing">Pricing</a></div></nav>
+
+<style>
+header{position:relative;overflow:hidden;padding:104px 0 72px}
+header svg{position:absolute;right:-120px;top:6px;width:720px;max-width:none;opacity:.9;pointer-events:none}
+header .wrap{position:relative}
+.kicker{font:13px var(--mono);color:var(--accent);margin-bottom:18px}
+h1{font:300 clamp(76px,15vw,176px)/.9 var(--display);letter-spacing:-.045em;margin-bottom:28px}
+.sub{font:300 clamp(21px,2.6vw,29px)/1.35 var(--display);max-width:25ch;margin-bottom:34px}
+.btn{display:inline-block;padding:12px 22px;border-radius:99px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:500;font-size:14px;margin:0 10px 10px 0}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:78px;border-top:1px solid var(--ink)}
+.stat{padding:22px 18px 0 0}.stat b{display:block;font:300 clamp(40px,6vw,68px)/1 var(--display);letter-spacing:-.03em}
+.stat span{display:block;color:var(--soft);font-size:13.5px;line-height:1.45;margin-top:8px}
+.trace{stroke-dasharray:90 1510;animation:lap 9s linear infinite}.trace.trail{animation-delay:-.7s;opacity:.45}
+@keyframes lap{from{stroke-dashoffset:1600}to{stroke-dashoffset:0}}
+@media(max-width:760px){.stats{grid-template-columns:1fr 1fr;row-gap:26px}header svg{opacity:.28;right:-360px}}
+</style>
+<header id="top">
+<svg viewBox="0 0 720 460" fill="none" aria-hidden="true">
+<path id="c" d="M150 330C80 300 90 220 170 210S300 230 320 160 380 60 470 80s60 100 130 120 90 100 20 150-130-10-210 20-190 -10-260-40Z" stroke="var(--line)" stroke-width="26" stroke-linejoin="round"/>
+<path class="trace" pathLength="1600" d="M150 330C80 300 90 220 170 210S300 230 320 160 380 60 470 80s60 100 130 120 90 100 20 150-130-10-210 20-190 -10-260-40Z" stroke="var(--glow)" stroke-width="4" stroke-linecap="round"/>
+<path class="trace trail" pathLength="1600" d="M150 330C80 300 90 220 170 210S300 230 320 160 380 60 470 80s60 100 130 120 90 100 20 150-130-10-210 20-190 -10-260-40Z" stroke="var(--glow)" stroke-width="4" stroke-linecap="round"/>
+</svg>
+<div class="wrap">
+<p class="kicker">A driving model for Pitwall</p>
+<h1>racer-1</h1>
+<p class="sub">Send it the state of one car. It returns throttle, brake, steering, battery, DRS and pit calls.</p>
+<a class="btn" href="#api">Use the API</a><a class="btn ghost" href="#results">See the race record</a>
+<div class="stats">
+<div class="stat"><b>20<small>/25</small></b><span>live races won since 3 Dec, 21:00, in 22-car fields</span></div>
+<div class="stat"><b>19</b><span>of those races finished first and second</span></div>
+<div class="stat"><b>11</b><span>pole positions from 25 qualifying sessions</span></div>
+<div class="stat"><b>0.025<small>s</small></b><span>median qualifying gap to pole</span></div>
+</div>
+</div>
+</header>
+
+<style>
+#vs{--me:#006f9e;--rv:#c4621c}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #vs{--me:#1ca3d6;--rv:#d9782f}}
+:root[data-theme=dark] #vs{--me:#1ca3d6;--rv:#d9782f}
+#vs .legend{margin-top:16px}.legend i.k{border-radius:2px}i.k.me{background:var(--me)}i.k.rv{background:var(--rv)}
+.plot{position:relative;margin:34px 0 52px;height:260px;padding-left:38px}
+.grid{position:absolute;inset:0}.grid span{position:absolute;left:0;right:0;border-bottom:1px solid var(--line);font:11px var(--mono);color:var(--soft);line-height:1.5}
+.cols{position:relative;display:flex;height:100%}
+.group{flex:1;min-width:0;position:relative;display:flex;justify-content:center;align-items:flex-end;gap:2px;cursor:default}
+.group:hover,.group:focus-visible{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.col{position:relative;width:24px;border-radius:4px 4px 0 0;min-height:2px}.col.me{background:var(--me)}.col.rv{background:var(--rv)}
+.col b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font:500 12px var(--mono);padding-bottom:3px}
+.group>span{position:absolute;top:100%;left:0;right:0;text-align:center;font-size:12px;line-height:1.3;color:var(--soft);padding-top:8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px;margin-top:34px}
+.scroll{overflow-x:auto}.chart{display:block;width:100%;min-width:640px;height:auto;font:11px var(--mono);fill:var(--soft)}
+.legend{display:flex;flex-wrap:wrap;gap:18px;font-size:13px;color:var(--soft);margin-bottom:12px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.tip{font:12.5px var(--mono);color:var(--soft);min-height:22px;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{text-align:right;padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th:first-child,td:first-child{text-align:left}th{font-weight:500;color:var(--soft);font-size:12.5px}td{font-family:var(--mono);font-size:13.5px}td:first-child{font-family:var(--body);font-size:14.5px}
+td.hi{color:var(--accent)}#quali td:not(:first-child),#losses td,#results td.hi{white-space:nowrap}td code{white-space:nowrap}
+@media(max-width:560px){.card{padding:18px 14px}th,td{padding:10px 4px}td,td:first-child{font-size:12px}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}.two>*{min-width:0}@media(max-width:820px){.two{grid-template-columns:1fr}}
+.bar{display:grid;grid-template-columns:62px 1fr 92px;gap:12px;align-items:center;font-size:13.5px;margin:11px 0}
+.bar div{height:9px;background:var(--line);border-radius:9px;overflow:hidden}.bar div i{display:block;height:100%;background:var(--accent)}
+.bar span:last-child{font:12.5px var(--mono);text-align:right;color:var(--soft)}
+.note{font-size:13px;color:var(--soft);margin-top:14px}
+</style>
+<section id="results"><div class="wrap">
+<h2>Raced live, against other people's bots</h2>
+<p class="lede">These are results from the public Pitwall race server, not a simulator we control. Every race is 50 laps, each team runs two cars, and rivals update their scripts between rounds. Most races ran the general model; a few used circuit-specific tuning. Data runs through the race of 5 December, 10:30.</p>
+
+<div class="card" id="vs"><h3>racer-1 and the second-best rival, since 3 December</h3>
+<p class="note">Rival B ranks second among rivals on championship points. Per race entered, racer-1 scored 34.8 points to its 15.5. Bars show the share of each team's own races: 25 for racer-1, 22 for Rival B.</p>
+<div class="legend"><span><i class="k me"></i>racer-1</span><span><i class="k rv"></i>Rival B</span></div>
+<div class="plot"><div class="grid" aria-hidden="true"><span style="bottom:100%">100%</span><span style="bottom:75%">75%</span><span style="bottom:50%">50%</span><span style="bottom:25%">25%</span><span style="bottom:0">0</span></div><div class="cols" id="cols"></div></div>
+<div class="tip" id="vsTip">Hover or tap a group for the counts.</div>
+<table><thead><tr><th>Measure</th><th>racer-1</th><th>Rival B</th></tr></thead><tbody id="vsTable"></tbody></table>
+<p class="note">Lead-lap finishes count both cars. In the 22 races both entered, racer-1's better car finished ahead in 20.</p></div>
+
+<div class="card"><h3>Finishing position, all 50 recorded races</h3>
+<div class="legend"><span><i style="background:var(--accent)"></i>Current generation, better car</span><span><i style="border:1.5px solid var(--accent)"></i>second car</span><span><i style="background:var(--old)"></i>Earlier bots</span></div>
+<div class="scroll"><svg class="chart" id="season" viewBox="0 0 1000 300" role="img" aria-label="Finishing positions per race. From the evening of 3 December most results are first and second."></svg></div>
+<div class="tip" id="seasonTip">Hover or tap a race for details.</div></div>
+
+<div class="card scroll"><h3>Current generation compared with the earlier bots</h3>
+<table><thead><tr><th>Measure</th><th>Current, 25 races</th><th>Earlier, 25 races</th></tr></thead><tbody>
+<tr><td>Race wins</td><td class="hi">20 (80%)</td><td>0</td></tr>
+<tr><td>Podiums, better car</td><td class="hi">21</td><td>1</td></tr>
+<tr><td>First and second</td><td class="hi">19</td><td>0</td></tr>
+<tr><td>Mean finishing position, both cars</td><td class="hi">3.3</td><td>15.0</td></tr>
+<tr><td>Championship points per race</td><td class="hi">34.8</td><td>1.9</td></tr>
+<tr><td>Pole positions</td><td class="hi">11 of 25</td><td>0 of 15 *</td></tr>
+<tr><td>Median qualifying gap to pole</td><td class="hi">0.025 s</td><td>7.458 s *</td></tr>
+<tr><td>Races with the fastest lap</td><td class="hi">8</td><td>0</td></tr>
+<tr><td>Car finishes on the lead lap</td><td class="hi">35 of 50</td><td>1 of 58</td></tr>
+<tr><td>Penalty time, total</td><td>330 s</td><td class="hi">60 s</td></tr>
+</tbody></table>
+<p class="note">* Qualifying data exists for 15 of the earlier races. Field sizes were 18 to 26 cars earlier and 22 throughout the current window.</p></div>
+
+<div class="two">
+<div class="card"><h3>Head to head: share of races finishing ahead</h3><div id="rivals"></div>
+<p class="note">Better car against better car, for the six rival teams with the most points in this window, listed in that order. Names withheld.</p></div>
+<div class="card scroll"><h3>By track type</h3>
+<table><thead><tr><th>Type</th><th>Races</th><th>Wins</th><th>Poles</th></tr></thead><tbody>
+<tr><td>Mixed</td><td>7</td><td>5</td><td>3</td></tr><tr><td>Flowing</td><td>6</td><td>4</td><td>4</td></tr><tr><td>Power</td><td>6</td><td>5</td><td>3</td></tr><tr><td>Street</td><td>3</td><td>3</td><td>0</td></tr><tr><td>Technical</td><td>3</td><td>3</td><td>1</td></tr>
+</tbody></table><p class="note">Small samples. In 16 of the 20 wins the best rival car finished at least one lap down; in the other four it was 13 to 65 seconds behind.</p></div>
+</div>
+
+<div class="card scroll"><h3>Qualifying, last 12 races</h3>
+<table><thead><tr><th>Circuit</th><th>Lap</th><th>Gap to pole</th><th>Grid</th><th>Finish</th></tr></thead><tbody id="quali"></tbody></table>
+<p class="note">Grid is the team's rank among 11 qualifiers. Finish lists both cars.</p></div>
+
+<div class="card scroll"><h3>Where it lost</h3>
+<table><thead><tr><th>Circuit</th><th>Date</th><th>Finish</th></tr></thead><tbody id="losses"></tbody></table>
+<p class="note">Qualifying is the weaker side: pole in fewer than half of sessions, and some laps more than 10 seconds off.</p></div>
+</div></section>
+
+<style>
+pre{background:var(--code);color:var(--codeink,#dce7ee);color:#dce7ee;border-radius:12px;padding:20px;overflow-x:auto;font:12.8px/1.65 var(--mono);margin:12px 0 4px}
+.codebox{position:relative}.copy{position:absolute;top:10px;right:10px;font:12px var(--body);background:#ffffff14;color:#dce7ee;border:1px solid #ffffff26;border-radius:7px;padding:4px 10px;cursor:pointer}
+.step{display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;margin-top:42px}.step p{color:var(--soft);font-size:14.5px}@media(max-width:820px){.step{grid-template-columns:minmax(0,1fr)}}
+details{margin-top:18px;border:1px solid var(--line);border-radius:12px;padding:14px 18px;background:var(--panel)}summary{cursor:pointer;font-weight:500}
+</style>
+<section id="api"><div class="wrap">
+<h2>API</h2>
+<p class="lede">JSON over HTTPS. Base URL <code class="base"></code>. Authenticate with <code>Authorization: Bearer pw_…</code>. Request bodies must be uncompressed <code>application/json</code>.</p>
+
+<div class="step"><div><h3>1. Create a key</h3><p>Shown once. Keep it secret; anyone holding it can spend your credit.</p></div>
+<div class="codebox"><pre data-code="key">curl -X POST BASE/v1/keys
+export KEY=pw_...</pre></div></div>
+
+<div class="step"><div><h3>2. Add credit</h3><p>Create an invoice, then send <b>exactly</b> the amount it shows. The last digits identify your payment. Native USDC on Base only.</p></div>
+<div class="codebox"><pre data-code="invoice">curl -X POST BASE/v1/invoices \
+  -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
+  -d '{"usdc": 1}'
+# -> {"invoice_id": "…", "send_exactly_usdc": "1.004217", "to": "0x5f79…7628", …}</pre></div></div>
+
+<div class="step"><div><h3>3. Claim the payment</h3><p>Post the transaction hash. A <code>202</code> means the block is not confirmed yet; try again in a minute. Pay within 24 hours of creating the invoice.</p></div>
+<div class="codebox"><pre data-code="claim">curl -X POST BASE/v1/invoices/INVOICE_ID/claim \
+  -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
+  -d '{"tx_hash": "0x..."}'</pre></div></div>
+
+<div class="step"><div><h3>4. Drive</h3><p>Open one session per car with the track, then send one step per control tick. This adapter plugs racer-1 into your own Pitwall engine as a bot. Save <code>client.py</code> (below) beside it.</p><p>It needs an engine that lets bots use the network, which is for your own machine only. On macOS set <code>PITWALL_NO_SANDBOX=1</code>, and only run bots you trust.</p><p>Over the internet a reply usually takes longer than one 50 ms tick, so use headless runs that wait for each reply. In real-time sessions the car drives on stale controls.</p></div>
+<div class="codebox"><pre data-code="drive">API = 2
+import sys
+sys.path.insert(0, "/path/to/folder/with/client.py")
+from client import ApiError, Client
+
+api = Client("https://API_HOST", "pw_your_key")
+track_data = session = None
+
+def init(track, params):
+    global track_data, session
+    track_data = track
+    session = api.open_session(track)      # one session per car
+
+def setup(ctx):
+    return api.setup                        # the model's car setup
+
+def drive(state):
+    global session
+    try:
+        return api.step(session, state)
+    except ApiError as e:
+        if e.status != 404:                 # 404: session expired while idle
+            raise
+        session = api.open_session(track_data)
+        return api.step(session, state)</pre></div></div>
+
+<details><summary>client.py (Python standard library only)</summary><div class="codebox"><pre data-code="client">#!/usr/bin/env python3
+"""Customer client. Standard library only, so it can be handed out as a single file.
+
+  python client.py URL new-key
+  export PITWALL_API_KEY=pw_...
+  python client.py URL invoice 1             # prints the exact amount to send
+  python client.py URL claim INVOICE_ID TX_HASH
+  python client.py URL balance
+
+In code:
+  api = Client(URL, key)
+  session = api.open_session(track)          # `track` as given to init(track, params)
+  controls = api.step(session, state)        # `state` as given to drive(state)
+"""
+import http.client
+import json
+import os
+import sys
+import time
+from urllib.parse import urlsplit
+
+TRACK_KEYS = ("length", "half_width", "centerline", "s", "heading", "curvature")
+STATE_KEYS = ("tick", "dt", "session", "weather", "rules")
+ME_KEYS = ("x", "y", "heading", "s", "lateral_offset", "vx", "vy", "v_long", "v_lat", "yaw_rate", "heading_error",
+           "distance_to_pit_entry", "lap_progress", "speed", "steer", "throttle", "brake", "drs", "grip_now",
+           "tyre_grip_factor", "mass", "damage", "tyre_wear", "laps", "pit_stops", "last_lap", "sliding",
+           "drs_zone", "drs_available", "in_pit", "surface", "tyre", "status", "ers", "setup", "pit")
+CAR_KEYS = ("x", "y", "heading", "vx", "vy", "s", "lateral_offset", "speed", "rel_x", "rel_y", "ghost",
+            "teammate", "status")
+
+
+def slim(state):
+    """Trim the state to the fields the API accepts."""
+    out = {k: state[k] for k in STATE_KEYS if k in state}
+    out["me"] = {k: state["me"][k] for k in ME_KEYS if k in state["me"]}
+    out["cars"] = [{k: c[k] for k in CAR_KEYS if k in c} for c in state["cars"]]
+    return out
+
+
+class ApiError(RuntimeError):
+    def __init__(self, status, message):
+        super().__init__(f"HTTP {status}: {message}")
+        self.status = status
+
+
+class Client:
+    def __init__(self, url, key=None, timeout=10):
+        parts = urlsplit(url)
+        local = parts.hostname in ("localhost", "127.0.0.1", "::1")
+        if parts.scheme != "https" and not (parts.scheme == "http" and local):
+            raise ValueError("use https:// so your API key is not sent in the clear")
+        kind = http.client.HTTPSConnection if parts.scheme == "https" else http.client.HTTPConnection
+        self.connection = kind(parts.hostname, parts.port, timeout=timeout)   # kept open between steps
+        self.key = key
+        self.setup = None      # car setup chosen by the model for the last opened track
+        self._used = 0.0
+
+    def call(self, method, path, body=None):
+        headers = {}
+        if self.key:
+            headers["Authorization"] = "Bearer " + self.key
+        if body is not None:
+            body = json.dumps(body, separators=(",", ":"))
+            headers["Content-Type"] = "application/json"
+        if time.monotonic() - self._used &gt; 20:      # the server drops idle connections; start a fresh one
+            self.connection.close()
+        self._used = time.monotonic()
+        try:
+            self.connection.request(method, path, body, headers)
+            response = self.connection.getresponse()
+            raw = response.read()
+        except (OSError, http.client.HTTPException):
+            self.connection.close()       # no automatic retry: a repeated step could be billed twice
+            raise
+        try:
+            data = json.loads(raw)
+        except ValueError:
+            raise ApiError(response.status, raw[:200].decode(errors="replace")) from None
+        if response.status &gt;= 400:
+            raise ApiError(response.status, data.get("error"))
+        return data
+
+    def new_key(self):
+        return self.call("POST", "/v1/keys")
+
+    def balance(self):
+        return self.call("GET", "/v1/balance")
+
+    def invoice(self, usdc):
+        return self.call("POST", "/v1/invoices", {"usdc": usdc})
+
+    def claim(self, invoice_id, tx_hash):
+        return self.call("POST", f"/v1/invoices/{invoice_id}/claim", {"tx_hash": tx_hash})
+
+    def open_session(self, track, budget=60):
+        body = {"track": {k: track[k] for k in TRACK_KEYS}, "budget": budget}
+        reply = self.call("POST", "/v1/sessions", body)
+        self.setup = reply.get("setup")
+        return reply["session_id"]
+
+    def step(self, session, state):
+        return self.call("POST", f"/v1/sessions/{session}/step", slim(state))["controls"]
+
+    def close_session(self, session):
+        return self.call("DELETE", f"/v1/sessions/{session}")
+
+
+def main():
+    if len(sys.argv) &lt; 3:
+        sys.exit(__doc__)
+    url, command, args = sys.argv[1], sys.argv[2], sys.argv[3:]
+    api = Client(url, os.environ.get("PITWALL_API_KEY"))
+    actions = {"new-key": lambda: api.new_key(), "balance": lambda: api.balance(),
+               "invoice": lambda: api.invoice(int(args[0])), "claim": lambda: api.claim(args[0], args[1])}
+    if command not in actions:
+        sys.exit(__doc__)
+    try:
+        print(json.dumps(actions[command](), indent=2))
+    except ApiError as exc:
+        sys.exit(str(exc))
+
+
+if __name__ == "__main__":
+    main()</pre></div></details>
+
+<div class="card scroll"><h3>Endpoints</h3>
+<table><thead><tr><th>Request</th><th>Body</th><th>Returns</th></tr></thead><tbody>
+<tr><td><code>GET /v1/info</code></td><td>none</td><td>price, payment details, limits</td></tr>
+<tr><td><code>POST /v1/keys</code></td><td>none</td><td>api_key</td></tr>
+<tr><td><code>GET /v1/balance</code></td><td>none</td><td>balance_usdc, steps_remaining</td></tr>
+<tr><td><code>POST /v1/invoices</code></td><td>usdc: 1–50</td><td>invoice_id, exact amount</td></tr>
+<tr><td><code>POST /v1/invoices/{id}/claim</code></td><td>tx_hash</td><td>paid, or pending</td></tr>
+<tr><td><code>POST /v1/sessions</code></td><td>track, budget (optional, 60)</td><td>session_id, setup</td></tr>
+<tr><td><code>POST /v1/sessions/{id}/step</code></td><td>state</td><td>controls, balance_usdc</td></tr>
+<tr><td><code>DELETE /v1/sessions/{id}</code></td><td>none</td><td>closed</td></tr>
+</tbody></table></div>
+
+<div class="two">
+<div class="card"><h3>Step body</h3>
+<p class="note">Fields from the engine's API v2 <code>state</code>. <code>client.py</code> builds this for you.</p>
+<pre>{"tick": 812, "dt": 0.05,
+ "me": {x, y, heading, s, lateral_offset,
+        vx, vy, v_long, v_lat, yaw_rate,
+        heading_error, speed, steer, throttle,
+        brake, drs, grip_now, tyre_grip_factor,
+        mass, damage, tyre_wear, tyre, surface,
+        status, sliding, laps, lap_progress,
+        last_lap, pit_stops, in_pit, drs_zone,
+        drs_available, distance_to_pit_entry,
+        ers, setup, pit},
+ "cars": [{x, y, heading, vx, vy, s,
+           lateral_offset, speed, rel_x, rel_y,
+           ghost, teammate, status}],
+ "session": {type, race_id, laps_total,
+             time_left},
+ "weather": {wetness, rain, forecast},
+ "rules": {pit_throttle_accel,
+           pit_brake_accel, pit_max_speed}}</pre>
+<p class="note">Track body: <code>length, half_width, centerline, s, heading, curvature</code>.</p></div>
+<div class="card"><h3>Step response</h3>
+<pre>{"controls": {
+   "throttle": 1.0, "brake": 0.0,
+   "steer": -0.083, "ers": 0.62,
+   "drs": 0.0, "pit": false,
+   "tyre": "medium",
+   "service": {"tyres": 4,
+     "compound": "medium",
+     "repair": false}},
+ "balance_usdc": "0.981200"}</pre>
+<p class="note">Values are illustrative. In the pit lane the controls also include <code>release</code>.</p></div>
+</div>
+
+<div class="two">
+<div class="card scroll"><h3>Errors</h3><table><tbody>
+<tr><td><code>400</code></td><td>invalid field (the message names it)</td></tr><tr><td><code>401</code></td><td>bad or missing key</td></tr><tr><td><code>402</code></td><td>out of credit</td></tr><tr><td><code>404</code></td><td>session expired; open a new one</td></tr><tr><td><code>409</code></td><td>already paid, or too many open items</td></tr><tr><td><code>413</code></td><td>body too large</td></tr><tr><td><code>429</code></td><td>rate limit; honour Retry-After</td></tr><tr><td><code>500</code></td><td>model failed; not charged, key paused 10 min</td></tr><tr><td><code>502 / 503</code></td><td>payment network or server busy</td></tr>
+</tbody></table></div>
+<div class="card scroll"><h3>Limits</h3><table><tbody>
+<tr><td>Steps per key</td><td>50 /s, burst 100</td></tr><tr><td>All customers together</td><td>300 /s</td></tr><tr><td>Open sessions per key</td><td>4</td></tr><tr><td>New sessions per key</td><td>6 /min</td></tr><tr><td>Idle session expiry</td><td>5 min</td></tr><tr><td>Step body</td><td>64 KB</td></tr><tr><td>Track body</td><td>600 KB</td></tr>
+</tbody></table>
+<p class="note">Two cars in real time need 40 steps per second. Running your simulator faster than real time will hit the limit. For on-time control the round trip must fit inside one 50 ms tick.</p></div>
+</div>
+</div></section>
+
+<style>
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:38px}.facts div{border-top:1px solid var(--ink);padding-top:16px}.facts p{color:var(--soft);font-size:14.5px}
+@media(max-width:820px){.facts{grid-template-columns:1fr}}
+.price{font:300 clamp(54px,9vw,104px)/1 var(--display);letter-spacing:-.03em;margin:26px 0 6px}
+.addr{font:11.5px var(--mono);word-break:break-all}
+</style>
+<section id="pricing"><div class="wrap">
+<h2>Pay per step</h2>
+<p class="lede">One step is one car for one control tick. You are charged only when controls come back.</p>
+<p class="price">$0.00002</p><p class="lede">per step, paid in advance in USDC</p>
+<div class="facts">
+<div><h3>About $1 per car, per race</h3><p>50 laps of about 50 seconds at 20 ticks a second is about 50,000 steps. Longer laps cost more. Two cars cost twice as much.</p></div>
+<div><h3>Top up from 1 to 50 USDC</h3><p>1 USDC buys 50,000 steps. You are credited the exact amount received, including the sub-cent digits.</p></div>
+<div><h3>Where payment goes</h3><p>Native USDC on <b>Base mainnet</b> (not Ethereum) to<br><span class="addr">0x5f7992b8A5d83C6ea885C471fd0a35373Dd97628</span><br>Always create an invoice first. A payment without one, or with a different amount, is not credited automatically.</p></div>
+</div></div></section>
+
+<style>footer{border-top:1px solid var(--line);padding:34px 0 60px;color:var(--soft);font-size:13px}</style>
+<footer><div class="wrap">racer-1 is an independent project and is not affiliated with or endorsed by the Pitwall game or its organiser.</div></footer>
+
+<script>
+const API_BASE = "https://logan-vimalaraj-z690-c-d5.tail7579f5.ts.net:10000";   // the API's address
+
+// [id, circuit, type, [finishing positions], grid rank, quali lap s, gap to pole s]
+const RACES = [["2026-12-02-0730","Le Mesnard","technical",[16,17,21],null,null,null],["2026-12-02-0900","Vilanova","street",[16,19,24],null,null,null],["2026-12-02-1030","Saltmarsh","flowing",[13,17,23],null,null,null],["2026-12-02-1200","Belrieux","power",[17,19,21],null,null,null],["2026-12-02-1330","Takamine","mixed",[14,15,17],null,null,null],["2026-12-02-1500","Bayhaven","technical",[14,15,17],null,null,null],["2026-12-02-1630","Duvallon","street",[18,19,21],null,null,null],["2026-12-02-1800","Fairholm","flowing",[14,15,17],null,null,null],["2026-12-02-1930","Stonebridge","mixed",[3,4],null,null,null],["2026-12-02-2100","Lochvale","technical",[12,14],null,null,null],["2026-12-02-2230","Sierra Calma","power",[15,16],6,56.292,3.984],["2026-12-03-0000","Vallonne","flowing",[13,14],7,48.65,3.458],["2026-12-03-0130","Mirovsk","street",[13,14],8,56.608,11.425],["2026-12-03-0300","Ravnby","power",[12,14],8,51.508,3.041],["2026-12-03-0430","Zelvara","flowing",[8,12],7,53.933,3.908],["2026-12-03-0600","Kaltenbach","street",[12,13],7,64.85,14.425],["2026-12-03-0730","Aldermoor","street",[13,14],8,54.25,9.475],["2026-12-03-0900","Nordvik","street",[18,20],7,59.925,8.517],["2026-12-03-1030","Glenmarra","street",[10,12],5,68.208,8.675],["2026-12-03-1200","Brenzano","technical",[5,8],6,47.708,4.391],["2026-12-03-1330","Sorvano","flowing",[14,19],7,63.017,9.55],["2026-12-03-1500","Marenstein","street",[16,24],6,59.167,5.067],["2026-12-03-1630","Costa Arena","street",[17,21],6,48.533,7.458],["2026-12-03-1800","Greywater","technical",[14,15],8,49.467,9.525],["2026-12-03-1930","Montessa","technical",[10,11],8,47.942,5.0],["2026-12-03-2100","Teramonte","flowing",[8,9],6,54.342,2.859],["2026-12-03-2230","Lindmoor","power",[1,2],2,48.942,0.384],["2026-12-04-0000","Invercairn","mixed",[11,13],7,52.408,2.2],["2026-12-04-0130","Pine Hollow","technical",[1,2],6,63.275,6.475],["2026-12-04-0300","Silverpine","technical",[1,2],7,55.617,4.4],["2026-12-04-0430","Tarvella","mixed",[9,15],8,51.6,3.142],["2026-12-04-0600","Ashcombe","power",[1,2],8,56.15,3.217],["2026-12-04-0730","Skarholm","flowing",[4,13],1,53.417,0.0],["2026-12-04-1030","Copper Flats","street",[1,2],10,78.717,11.375],["2026-12-04-1200","Riva Alta","flowing",[1,2],1,51.442,0.0],["2026-12-04-1330","Montaval","technical",[1,2],1,47.308,0.0],["2026-12-04-1500","Lucanne","power",[1,9],1,50.25,0.0],["2026-12-04-1630","Haruno","flowing",[1,2],2,47.283,0.008],["2026-12-04-1800","Castelmora","power",[1,2],1,45.192,0.0],["2026-12-04-1930","Fjellby","flowing",[1,2],1,45.742,0.0],["2026-12-04-2100","Hohenfeld","power",[1,2],1,44.408,0.0],["2026-12-04-2230","Ostwalde","power",[2,15],3,49.625,0.025],["2026-12-05-0000","Esperanza","mixed",[1,2],1,49.817,0.0],["2026-12-05-0130","Puerto Lindo","street",[1,2],8,61.358,10.891],["2026-12-05-0300","Port Lazen","mixed",[1,2],2,43.833,0.116],["2026-12-05-0430","Thornleigh","street",[1,2],3,50.383,1.541],["2026-12-05-0600","Wolfsried","mixed",[1,2],1,47.283,0.0],["2026-12-05-0730","Albaterra","flowing",[1,2],1,52.85,0.0],["2026-12-05-0900","Alcarra","mixed",[1,2],1,43.042,0.0],["2026-12-05-1030","Harrowfield","mixed",[1,2],2,42.925,0.158]];
+const START = "2026-12-03-2100";
+const date = id => `${+id.slice(8, 10)} Dec ${id.slice(11, 13)}:${id.slice(13)}`;
+const lap = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(3).padStart(6, "0")}`;
+
+(function versus() {
+  // [measure, racer-1 count, out of, Rival B count, out of]
+  const rows = [["Races won", 20, 25, 1, 22], ["Podium", 21, 25, 11, 22], ["Pole position", 11, 25, 3, 22], ["Lead-lap finishes", 35, 50, 7, 44]];
+  const pc = (a, b) => Math.round(100 * a / b), tip = document.getElementById("vsTip");
+  rows.forEach(([name, a, n, b, m]) => {
+    const g = document.createElement("div"), text = `${name}: racer-1 ${a} of ${n} (${pc(a, n)}%), Rival B ${b} of ${m} (${pc(b, m)}%)`;
+    g.className = "group"; g.tabIndex = 0; g.setAttribute("aria-label", text);
+    g.innerHTML = `<div class="col me" style="height:${100 * a / n}%"><b>${pc(a, n)}%</b></div><div class="col rv" style="height:${100 * b / m}%"></div><span>${name}</span>`;
+    ["mouseenter", "focus", "click"].forEach(e => g.addEventListener(e, () => tip.textContent = text));
+    document.getElementById("cols").appendChild(g);
+    document.getElementById("vsTable").insertAdjacentHTML("beforeend", `<tr><td>${name}</td><td>${a} of ${n}</td><td>${b} of ${m}</td></tr>`);
+  });
+})();
+
+(function season() {
+  const svg = document.getElementById("season"), tip = document.getElementById("seasonTip"), NS = "http://www.w3.org/2000/svg";
+  const add = (name, attrs, parent = svg) => { const e = document.createElementNS(NS, name); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+  const x = i => 42 + i * (946 / (RACES.length - 1)), y = p => 18 + (p - 1) * (248 / 25);
+  for (const p of [1, 5, 10, 15, 20, 26]) {
+    add("line", { x1: 36, x2: 996, y1: y(p), y2: y(p), stroke: "var(--line)" });
+    add("text", { x: 4, y: y(p) + 4 }).textContent = "P" + p;
+  }
+  const split = RACES.findIndex(r => r[0] >= START), sx = (x(split - 1) + x(split)) / 2;
+  add("line", { x1: sx, x2: sx, y1: 6, y2: 274, stroke: "var(--accent)", "stroke-dasharray": "4 4" });
+  add("text", { x: sx + 8, y: 262, style: "fill:var(--accent)" }).textContent = "current generation starts";
+  [[0, "2 Dec"], [RACES.findIndex(r => r[0].startsWith("2026-12-03")), "3 Dec"], [RACES.findIndex(r => r[0].startsWith("2026-12-04")), "4 Dec"], [RACES.findIndex(r => r[0].startsWith("2026-12-05")), "5 Dec"]]
+    .forEach(([i, t]) => add("text", { x: x(i), y: 294 }).textContent = t);
+  RACES.forEach((r, i) => {
+    const now = r[0] >= START, g = add("g", {}), sorted = [...r[3]].sort((a, b) => a - b);
+    add("rect", { x: x(i) - 9, y: 6, width: 18, height: 270, fill: "transparent" }, g);
+    sorted.slice(0, now ? 2 : 3).reverse().forEach((p, j, all) => {
+      const best = j === all.length - 1;
+      add("circle", { cx: x(i), cy: y(p), r: best ? 4.6 : 3.6, fill: now ? (best ? "var(--accent)" : "var(--panel)") : "var(--old)", stroke: now ? "var(--accent)" : "none", "stroke-width": 1.5 }, g);
+    });
+    const show = () => tip.textContent = `${date(r[0])}  ${r[1]} (${r[2]}): finished ${sorted.map(p => "P" + p).join(", ")}` + (r[4] ? `, grid ${r[4]}` : "");
+    g.addEventListener("mouseenter", show); g.addEventListener("click", show);
+  });
+  svg.parentElement.scrollLeft = svg.parentElement.scrollWidth;   // narrow screens: open at the latest races
+})();
+
+[["Rival A", 19, 23], ["Rival B", 20, 22], ["Rival C", 18, 22], ["Rival D", 23, 25], ["Rival E", 22, 24], ["Rival F", 21, 23]].forEach(([n, a, b]) => {
+  document.getElementById("rivals").insertAdjacentHTML("beforeend", `<div class="bar"><span>${n}</span><div><i style="width:${100 * a / b}%"></i></div><span>${Math.round(100 * a / b)}% (${a}/${b})</span></div>`);
+});
+document.getElementById("quali").innerHTML = RACES.slice(-12).reverse().map(r =>
+  `<tr><td>${r[1]}</td><td>${lap(r[5])}</td><td class="${r[6] === 0 ? "hi" : ""}">${r[6] === 0 ? "pole" : "+" + r[6].toFixed(3) + " s"}</td><td>${r[4]}</td><td>${r[3].map(p => "P" + p).join(" ")}</td></tr>`).join("");
+document.getElementById("losses").innerHTML = RACES.filter(r => r[0] >= START && Math.min(...r[3]) > 1).map(r =>
+  `<tr><td>${r[1]}</td><td>${date(r[0])}</td><td>${r[3].map(p => "P" + p).join(" ")}</td></tr>`).join("");
+
+document.querySelectorAll(".base").forEach(e => e.textContent = API_BASE);
+document.querySelectorAll("pre[data-code]").forEach(pre => {
+  pre.textContent = pre.textContent.replaceAll("BASE/v1", API_BASE + "/v1").replaceAll("https://API_HOST", API_BASE);
+  const b = document.createElement("button"); b.className = "copy"; b.type = "button"; b.textContent = "Copy";
+  b.onclick = () => navigator.clipboard.writeText(pre.textContent).then(() => b.textContent = "Copied", () => b.textContent = "Select and copy");
+  pre.parentElement.appendChild(b);
+});
+</script>
+</body>
+</html>
